@@ -4,17 +4,42 @@ import "./App.css";
 function App() {
   const [expenseText, setExpenseText] = useState("");
   const [showResult, setShowResult] = useState(false);
+  const [result,setResult]=useState([]);
 
   const [amount, setAmount] = useState("");
   const [people, setPeople] = useState("");
 
-  const calculateSplit = () => {
+  const calculateSplit = async () => {
+    
+   
     if (!expenseText.trim()) {
       alert("Please describe the expense first.");
+      setShowResult(false);
       return;
     }
 
-    setShowResult(true);
+    try {
+
+    const response=await fetch("http://localhost:8080/api/expenses/process",
+      {
+
+       method :"POST",
+       headers : {
+         "Content-Type": "text/plain",
+
+       },
+       body:expenseText
+
+    });
+
+    const data = await response.json();
+
+setResult(data);
+setShowResult(true);
+
+  } catch (error) {
+    console.error("backend server problem");
+  }
   };
 
   const perPerson =
@@ -93,23 +118,29 @@ function App() {
           </div>
 
           {showResult && (
-            <div className="result-card">
-              <div className="result-icon">💸</div>
+  <div className="result-card">
+    <div className="result-icon">💸</div>
 
-              <div className="result-content">
-                <span className="result-label">SETTLEMENT RESULT</span>
-                <h3>Friend E should pay you ₹1,500</h3>
-                <p>
-                  Your expenses can be simplified into fewer transactions.
-                </p>
-              </div>
+    <div className="result-content">
+      <span className="result-label">SETTLEMENT RESULT</span>
 
-              <div className="transaction-badge">
-                <strong>1</strong>
-                <span>Transaction</span>
-              </div>
-            </div>
-          )}
+      <div className="settlement-list">
+        {result.map((transaction, index) => (
+          <h3 key={index}>{transaction}</h3>
+        ))}
+      </div>
+
+      <p>
+        Your expenses can be simplified into fewer transactions.
+      </p>
+    </div>
+
+    <div className="transaction-badge">
+      <strong>{result.length}</strong>
+      <span>Transactions</span>
+    </div>
+  </div>
+)}
         </section>
 
         <section className="dashboard">
